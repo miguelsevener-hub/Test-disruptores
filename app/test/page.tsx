@@ -36,11 +36,26 @@ export default function TestPage() {
     });
     setAnswers(newAnswers);
 
-    // Si no es multi-select, avanzar automáticamente
+    // Si no es multi-select, avanzar automáticamente SIN delay
     if (!currentQuestion.multiSelect) {
-      setTimeout(() => {
-        handleNext();
-      }, 300);
+      // Avanzar directamente sin setTimeout
+      const nextIndex = currentIndex + 1;
+      if (nextIndex < questions.length) {
+        const currentSec = currentQuestion.section;
+        const nextSec = questions[nextIndex].section;
+
+        if (currentSec !== nextSec && currentSec in microFeedbacks) {
+          setCurrentSection(currentSec);
+          setShowMicroFeedback(true);
+        } else {
+          setCurrentIndex(nextIndex);
+        }
+      } else {
+        const result = generateTestResult(newAnswers);
+        sessionStorage.setItem('testResult', JSON.stringify(result));
+        sessionStorage.setItem('testAnswers', JSON.stringify(newAnswers));
+        router.push('/email');
+      }
     }
   };
 
@@ -96,23 +111,18 @@ export default function TestPage() {
             loop
             muted
             playsInline
+            preload="auto"
             className="absolute inset-0 w-full h-full object-cover"
           >
             <source src={screenVideos[currentSection] || '/screens/cocina.mp4'} type="video/mp4" />
           </video>
           
-          {/* Botón VISIBLE superpuesto */}
-          <div className="absolute bottom-24 left-1/2 -translate-x-1/2 w-full px-4 flex justify-center z-10">
-            <button
-              onClick={handleMicroFeedbackContinue}
-              className="bg-[#F4A261] text-black px-10 py-5 rounded-2xl font-bold text-xl shadow-2xl flex items-center gap-3 hover:bg-[#F4A261]/90 transition-all hover:scale-105"
-            >
-              <span>Continuar Test</span>
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-              </svg>
-            </button>
-          </div>
+          {/* Botón INVISIBLE sobre tu recuadro amarillo */}
+          <button
+            onClick={handleMicroFeedbackContinue}
+            className="absolute bottom-20 left-1/2 -translate-x-1/2 w-[80%] max-w-md h-24 opacity-0 hover:opacity-5 transition-opacity cursor-pointer z-10"
+            aria-label="Continuar"
+          />
         </div>
       </div>
     );

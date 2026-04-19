@@ -17,12 +17,13 @@ export default function Home() {
           />
           
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6 leading-tight">
-            ¿Está Tu Familia Expuesta<br />
-            a Disruptores Endocrinos?
+            Descubre tu nivel de exposición<br />
+            a Disruptores Endocrinos
           </h1>
           
           <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-            Test científico de 10 minutos que identifica tus puntos críticos de exposición.
+            Están afectando la salud de tu familia ahora mismo. Este test de 10 minutos 
+            identifica tus puntos críticos de exposición y te da un plan de acción inmediato.
           </p>
 
           <Link
@@ -39,7 +40,7 @@ export default function Home() {
 
         <div className="text-center">
           <p className="text-gray-700 font-medium mb-4">
-            Más de 1.500 familias ya han completado el test
+            Más de 1.500 familias ya han mejorado su salud eliminando los disruptores endocrinos de su hogar
           </p>
         </div>
       </div>

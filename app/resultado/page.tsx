@@ -299,7 +299,7 @@ export default function ResultadoPage() {
               boxShadow: { duration: 2, repeat: Infinity }
             }}
           >
-            Accede al Protocolo Completo
+            Protege a Tu Familia Ahora
           </motion.button>
           <p className="text-sm text-gray-600 mt-4">
             Descuento exclusivo del 30% válido 48h por hacer el test

@@ -9,7 +9,7 @@ export default function CalculandoPage() {
   useEffect(() => {
     const timer = setTimeout(() => {
       router.push('/resultado');
-    }, 3000);
+    }, 6000);
 
     return () => clearTimeout(timer);
   }, [router]);

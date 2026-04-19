@@ -213,8 +213,8 @@ export function getImmediateActions(topRisks: RiskArea[]): Action[] {
 }
 
 export function getExposureLevel(globalScore: number): 'baja' | 'media' | 'alta' {
-  if (globalScore < 4) return 'baja';
-  if (globalScore < 7) return 'media';
+  if (globalScore < 3.5) return 'baja';
+  if (globalScore < 6.5) return 'media';
   return 'alta';
 }
 
