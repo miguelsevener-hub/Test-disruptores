@@ -3,12 +3,14 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
+import { motion, useAnimation } from 'framer-motion';
 import { TestResult } from '@/types/test';
 
 export default function ResultadoPage() {
   const router = useRouter();
   const [result, setResult] = useState<TestResult | null>(null);
   const [userName, setUserName] = useState('');
+  const [animatedScore, setAnimatedScore] = useState(0);
 
   useEffect(() => {
     const resultStr = sessionStorage.getItem('testResult');
@@ -19,8 +21,27 @@ export default function ResultadoPage() {
       return;
     }
 
-    setResult(JSON.parse(resultStr));
+    const parsedResult = JSON.parse(resultStr);
+    setResult(parsedResult);
     setUserName(name || '');
+
+    // Animar contador de score global
+    let start = 0;
+    const end = parsedResult.scores.global;
+    const duration = 1500; // 1.5 segundos
+    const increment = end / (duration / 16); // 60fps
+
+    const timer = setInterval(() => {
+      start += increment;
+      if (start >= end) {
+        setAnimatedScore(end);
+        clearInterval(timer);
+      } else {
+        setAnimatedScore(start);
+      }
+    }, 16);
+
+    return () => clearInterval(timer);
   }, [router]);
 
   if (!result) {
@@ -78,22 +99,32 @@ export default function ResultadoPage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-white to-gray-50 py-8 px-4">
       <div className="max-w-3xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-8">
+        {/* Header con fade in */}
+        <motion.div 
+          className="text-center mb-8"
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
           <Image 
             src="/logo-mds.png" 
             alt="Medicina de Salón" 
             width={80} 
             height={80}
-            className="mx-auto mb-4"
+            className="mx-auto mb-4 bg-white rounded-full p-4"
           />
           <h1 className="text-3xl font-bold text-gray-900">
-            Tu Perfil de Exposición
+            Tu Perfil de Exposición a Disruptores Endocrinos
           </h1>
-        </div>
+        </motion.div>
 
-        {/* Profile Card */}
-        <div className="bg-white rounded-2xl shadow-lg p-8 mb-6">
+        {/* Profile Card con animación */}
+        <motion.div 
+          className="bg-white rounded-2xl shadow-lg p-8 mb-6"
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+        >
           <div className="mb-6">
             <p className="text-sm font-medium text-gray-600 mb-1">TU PERFIL</p>
             <h2 className="text-2xl font-bold text-gray-900">
@@ -101,27 +132,34 @@ export default function ResultadoPage() {
             </h2>
           </div>
 
-          {/* Global Score */}
+          {/* Global Score con contador animado */}
           <div className="mb-8">
             <div className="flex items-baseline gap-3 mb-2">
               <p className="text-sm font-medium text-gray-600">EXPOSICIÓN GLOBAL</p>
-              <span className={`text-4xl font-bold ${getExposureColor(result.exposureLevel)}`}>
-                {result.scores.global.toFixed(1)}/10
-              </span>
+              <motion.span 
+                className={`text-4xl font-bold ${getExposureColor(result.exposureLevel)}`}
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ type: "spring", stiffness: 200, delay: 0.5 }}
+              >
+                {animatedScore.toFixed(1)}/10
+              </motion.span>
               <span className={`text-xl font-bold ${getExposureColor(result.exposureLevel)}`}>
                 {getExposureText(result.exposureLevel)}
               </span>
             </div>
             
-            {/* Visual gauge */}
+            {/* Barra de progreso animada */}
             <div className="w-full bg-gray-200 rounded-full h-4">
-              <div
-                className={`h-4 rounded-full transition-all duration-1000 ${
+              <motion.div
+                className={`h-4 rounded-full ${
                   result.exposureLevel === 'alta' ? 'bg-red-500' :
                   result.exposureLevel === 'media' ? 'bg-orange-500' :
                   'bg-green-500'
                 }`}
-                style={{ width: `${(result.scores.global / 10) * 100}%` }}
+                initial={{ width: 0 }}
+                animate={{ width: `${(result.scores.global / 10) * 100}%` }}
+                transition={{ duration: 1.5, delay: 0.3 }}
               />
             </div>
           </div>
@@ -134,13 +172,23 @@ export default function ResultadoPage() {
             
             <div className="space-y-4">
               {result.topRisks.map((risk, index) => (
-                <div
+                <motion.div
                   key={risk.area}
                   className={`border-2 rounded-xl p-5 ${getLevelColor(risk.level)}`}
+                  initial={{ opacity: 0, x: -50 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.5, delay: 0.6 + (index * 0.2) }}
                 >
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-3">
-                      <span className="text-2xl">{getLevelIcon(risk.level)}</span>
+                      <motion.span 
+                        className="text-2xl"
+                        initial={{ scale: 0 }}
+                        animate={{ scale: [0, 1.2, 1] }}
+                        transition={{ duration: 0.5, delay: 0.8 + (index * 0.2) }}
+                      >
+                        {getLevelIcon(risk.level)}
+                      </motion.span>
                       <div>
                         <p className="font-bold text-lg">
                           {getAreaName(risk.area)} - {risk.score.toFixed(1)}/10
@@ -152,15 +200,17 @@ export default function ResultadoPage() {
                     </div>
                   </div>
 
-                  {/* Progress bar */}
+                  {/* Barra de progreso por área */}
                   <div className="w-full bg-white/50 rounded-full h-2 mb-3">
-                    <div
+                    <motion.div
                       className={`h-2 rounded-full ${
                         risk.level === 'critico' ? 'bg-red-500' :
                         risk.level === 'alto' ? 'bg-orange-500' :
                         'bg-yellow-500'
                       }`}
-                      style={{ width: `${(risk.score / 10) * 100}%` }}
+                      initial={{ width: 0 }}
+                      animate={{ width: `${(risk.score / 10) * 100}%` }}
+                      transition={{ duration: 1, delay: 0.9 + (index * 0.3) }}
                     />
                   </div>
 
@@ -169,31 +219,46 @@ export default function ResultadoPage() {
                       <p className="text-sm font-semibold mb-2">Detectamos:</p>
                       <ul className="space-y-1">
                         {risk.detections.map((detection, i) => (
-                          <li key={i} className="text-sm flex items-start gap-2">
+                          <motion.li 
+                            key={i} 
+                            className="text-sm flex items-start gap-2"
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.3, delay: 1.2 + (index * 0.3) + (i * 0.1) }}
+                          >
                             <span>•</span>
                             <span>{detection}</span>
-                          </li>
+                          </motion.li>
                         ))}
                       </ul>
                     </div>
                   )}
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Immediate Actions */}
-        <div className="bg-white rounded-2xl shadow-lg p-8 mb-6">
+        <motion.div 
+          className="bg-white rounded-2xl shadow-lg p-8 mb-6"
+          initial={{ opacity: 0, y: 50 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 1.5 }}
+        >
           <h3 className="text-xl font-bold text-gray-900 mb-4">
             TUS 3 ACCIONES INMEDIATAS
           </h3>
           
           <div className="space-y-4">
-            {result.immediateActions.map((action) => (
-              <div
+            {result.immediateActions.map((action, index) => (
+              <motion.div
                 key={action.priority}
                 className="flex gap-4 items-start p-4 bg-gray-50 rounded-xl"
+                initial={{ opacity: 0, x: 100 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.5, delay: 1.7 + (index * 0.2) }}
+                whileHover={{ scale: 1.02 }}
               >
                 <div className="flex-shrink-0 w-8 h-8 bg-[#F45B69] text-white rounded-full flex items-center justify-center font-bold">
                   {action.priority}
@@ -206,23 +271,40 @@ export default function ResultadoPage() {
                     {action.text}
                   </p>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
-        </div>
+        </motion.div>
 
-        {/* CTA */}
-        <div className="text-center">
-          <button
+        {/* CTA con animación pulse */}
+        <motion.div 
+          className="text-center"
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, delay: 2.3 }}
+        >
+          <motion.button
             onClick={() => router.push('/engagement')}
-            className="bg-[#F45B69] text-white px-12 py-5 rounded-xl font-bold text-lg hover:bg-[#F45B69]/90 shadow-xl transition-all transform hover:scale-105"
+            className="bg-[#F45B69] text-white px-12 py-5 rounded-xl font-bold text-lg shadow-xl"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            animate={{ 
+              boxShadow: [
+                "0 10px 30px rgba(244, 91, 105, 0.3)",
+                "0 10px 40px rgba(244, 91, 105, 0.5)",
+                "0 10px 30px rgba(244, 91, 105, 0.3)"
+              ]
+            }}
+            transition={{ 
+              boxShadow: { duration: 2, repeat: Infinity }
+            }}
           >
-            Descarga Tu Plan Completo
-          </button>
+            Accede al Protocolo Completo
+          </motion.button>
           <p className="text-sm text-gray-600 mt-4">
-            Accede al protocolo completo para reducir tu exposición
+            Descuento exclusivo del 30% válido 48h por hacer el test
           </p>
-        </div>
+        </motion.div>
       </div>
     </div>
   );

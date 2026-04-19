@@ -117,7 +117,7 @@ export const questions: Question[] = [
   {
     id: 'p10',
     section: 'cosmetica',
-    text: 'Cuando compras productos para tu bebé/niño, ¿revisas la lista de ingredientes (INCI)?',
+    text: 'Cuando compras productos de cosmética para tu bebé/niño, ¿revisas la lista de ingredientes (INCI)?',
     options: [
       { text: 'Siempre leo los ingredientes', value: 'siempre', score: { cosmetica: 0 } },
       { text: 'A veces', value: 'a_veces', score: { cosmetica: 2 } },

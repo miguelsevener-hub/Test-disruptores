@@ -1,52 +1,64 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 
 const COURSE_URL = 'https://www.medicinadesalon.com/products/courses/Disruptores';
+const PRECIO_NORMAL = 69.90;
+const PRECIO_DESCUENTO = 48.93; // 30% off
 
 export default function EngagementPage() {
   const [currentScreen, setCurrentScreen] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(48 * 60 * 60); // 48 horas en segundos
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeft(prev => prev > 0 ? prev - 1 : 0);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const hours = Math.floor(timeLeft / 3600);
+  const minutes = Math.floor((timeLeft % 3600) / 60);
 
   const screens = [
-    // Screen 1: Before/After
+    // Screen 1: CONSECUENCIAS (no números abstractos)
     {
-      title: 'Esto cambia en 30 días',
-      subtitle: 'Familias como la tuya han reducido su exposición de 7.5/10 a 3.2/10 siguiendo el protocolo.',
+      title: 'Lo que está en juego',
+      subtitle: 'Los disruptores endocrinos no son abstractos. Tienen consecuencias reales.',
       content: (
         <div className="space-y-6">
-          <div className="bg-gradient-to-r from-red-50 to-green-50 p-8 rounded-2xl">
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="text-center">
-                <p className="text-sm font-semibold text-red-600 mb-2">ANTES</p>
-                <div className="bg-white p-6 rounded-xl shadow">
-                  <p className="text-4xl mb-2">😰</p>
-                  <p className="text-sm text-gray-700">Exposición 7.5/10</p>
+          <div className="bg-red-50 border-2 border-red-200 p-6 rounded-2xl">
+            <h3 className="font-bold text-xl text-red-900 mb-4">CONSECUENCIAS DOCUMENTADAS:</h3>
+            <div className="space-y-3 text-left">
+              {[
+                'Pubertad precoz en niñas (antes de los 8 años)',
+                'Problemas de fertilidad en la edad adulta',
+                'Alergias alimentarias y asma persistente',
+                'Déficit de atención e hiperactividad (TDAH)',
+                'Alteraciones metabólicas (obesidad, diabetes tipo 2)',
+                'Problemas tiroideos desde la infancia',
+              ].map((item, i) => (
+                <div key={i} className="flex items-start gap-3">
+                  <span className="text-red-600 font-bold text-xl">⚠</span>
+                  <p className="text-gray-900">{item}</p>
                 </div>
-              </div>
-              <div className="text-center">
-                <p className="text-sm font-semibold text-green-600 mb-2">DESPUÉS</p>
-                <div className="bg-white p-6 rounded-xl shadow">
-                  <p className="text-4xl mb-2">😊</p>
-                  <p className="text-sm text-gray-700">Exposición 3.2/10</p>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
           
-          <p className="text-lg text-gray-700">
-            No necesitas cambiar toda tu vida de golpe. Pequeños cambios en las 4 áreas clave 
-            generan el 80% de la reducción de exposición.
-          </p>
-          
-          <p className="text-lg text-gray-700">
-            El protocolo te muestra exactamente cuáles son esos cambios según tu situación.
-          </p>
+          <div className="bg-green-50 border-2 border-green-200 p-6 rounded-2xl">
+            <h3 className="font-bold text-xl text-green-900 mb-3">LA BUENA NOTICIA:</h3>
+            <p className="text-gray-900 text-lg">
+              Reducir la exposición <strong>ahora</strong> protege su desarrollo cerebral, 
+              hormonal y reproductivo. <strong>El momento de actuar es antes de que aparezcan los síntomas.</strong>
+            </p>
+          </div>
         </div>
       ),
     },
 
-    // Screen 2: What's Included
+    // Screen 2: Qué incluye
     {
       title: 'Protocolo completo paso a paso',
       subtitle: 'Todo lo que necesitas para proteger a tu familia',
@@ -72,7 +84,7 @@ export default function EngagementPage() {
 
     // Screen 3: Social Proof
     {
-      title: 'Más de 8.500 familias ya están protegidas',
+      title: 'Más de 1.500 familias ya están protegidas',
       subtitle: '',
       content: (
         <div className="space-y-6">
@@ -102,7 +114,7 @@ export default function EngagementPage() {
             {[
               '✓ Creado por médicos certificados',
               '✓ Evidencia científica',
-              '✓ 8.500+ familias',
+              '✓ 1.500+ familias',
               '✓ Garantía 14 días',
             ].map((badge, i) => (
               <div key={i} className="bg-[#1D8A99]/10 p-3 rounded-lg text-sm font-medium text-[#1D8A99]">
@@ -147,22 +159,21 @@ export default function EngagementPage() {
               <p className="text-gray-700">{faq.a}</p>
             </div>
           ))}
-
-          <div className="bg-[#F45B69]/10 border-2 border-[#F45B69] p-6 rounded-xl text-center">
-            <p className="text-lg font-bold text-gray-900 mb-2">⏰ Descuento válido 72h desde tu test</p>
-            <p className="text-sm text-gray-600">No pierdas tu oportunidad de acceder al precio especial</p>
-          </div>
         </div>
       ),
     },
 
-    // Screen 5: Final CTA
+    // Screen 5: Final CTA con descuento 30%
     {
-      title: 'Protege a tu familia hoy',
-      subtitle: 'Todo lo que necesitas para reducir la exposición a disruptores endocrinos de forma práctica y científica.',
+      title: 'Accede ahora con 30% de descuento',
+      subtitle: `Solo para quienes completen el test. Válido ${hours}h ${minutes}min`,
       content: (
         <div className="max-w-xl mx-auto">
           <div className="bg-gradient-to-br from-white to-gray-50 border-4 border-[#1D8A99] rounded-2xl p-8 shadow-2xl">
+            <div className="bg-red-500 text-white px-4 py-2 rounded-lg inline-block mb-4 font-bold">
+              🔥 DESCUENTO 30% - SOLO {hours}H {minutes}MIN
+            </div>
+
             <h3 className="text-2xl font-bold text-gray-900 mb-6 text-center">
               PROTOCOLO COMPLETO DISRUPTORES
             </h3>
@@ -183,16 +194,18 @@ export default function EngagementPage() {
             </div>
 
             <div className="text-center mb-6">
-              <p className="text-5xl font-bold text-[#F45B69] mb-2">49,90€</p>
-              <p className="text-gray-600">Pago único</p>
+              <p className="text-gray-500 line-through text-2xl mb-1">{PRECIO_NORMAL.toFixed(2)}€</p>
+              <p className="text-5xl font-bold text-[#F45B69] mb-2">{PRECIO_DESCUENTO.toFixed(2)}€</p>
+              <p className="text-green-600 font-bold">Ahorras {(PRECIO_NORMAL - PRECIO_DESCUENTO).toFixed(2)}€ (30%)</p>
+              <p className="text-gray-600 mt-2">Pago único • Acceso de por vida</p>
             </div>
 
             <div className="space-y-2 text-center text-sm text-gray-700 mb-6">
               <p className="flex items-center justify-center gap-2">
-                <span className="text-green-600">✅</span> Garantía 14 días devolución
+                <span className="text-green-600">✅</span> Garantía 14 días devolución total
               </p>
               <p className="flex items-center justify-center gap-2">
-                <span className="text-orange-600">⏰</span> Oferta válida 72h
+                <span className="text-orange-600">⏰</span> Descuento válido {hours}h {minutes}min
               </p>
             </div>
 
@@ -200,12 +213,12 @@ export default function EngagementPage() {
               href={COURSE_URL}
               className="block w-full bg-[#F45B69] text-white text-center py-5 rounded-xl font-bold text-xl hover:bg-[#F45B69]/90 shadow-xl transition-all transform hover:scale-105"
             >
-              ACCEDER AHORA
+              ACCEDER CON 30% DESCUENTO
             </a>
           </div>
 
           <p className="text-center text-gray-600 mt-6">
-            Más de 8.500 familias ya están protegidas. ¿A qué esperas?
+            Protege a tu familia ahora. El precio vuelve a {PRECIO_NORMAL.toFixed(2)}€ en {hours}h {minutes}min.
           </p>
         </div>
       ),
@@ -231,18 +244,16 @@ export default function EngagementPage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white py-8 px-4">
       <div className="max-w-4xl mx-auto">
-        {/* Header */}
         <div className="text-center mb-8">
           <Image 
             src="/logo-mds.png" 
             alt="Medicina de Salón" 
             width={60} 
             height={60}
-            className="mx-auto mb-4"
+            className="mx-auto mb-4 bg-white rounded-full p-2"
           />
         </div>
 
-        {/* Progress dots */}
         <div className="flex justify-center gap-2 mb-8">
           {screens.map((_, i) => (
             <div
@@ -256,7 +267,6 @@ export default function EngagementPage() {
           ))}
         </div>
 
-        {/* Content */}
         <div className="mb-8">
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 text-center">
             {currentScreenData.title}
@@ -272,7 +282,6 @@ export default function EngagementPage() {
           </div>
         </div>
 
-        {/* Navigation */}
         <div className="flex gap-4 justify-between items-center">
           <button
             onClick={handlePrev}

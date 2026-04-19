@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
 import { questions, microFeedbacks } from '@/data/questions';
 import { Answer } from '@/types/test';
 import QuestionCard from '@/components/QuestionCard';
@@ -21,10 +20,10 @@ export default function TestPage() {
 
   const getSectionName = (section: string) => {
     const names: Record<string, string> = {
-      familia: 'Sección 1: Tu Familia',
-      cocina: 'Sección 2: Cocina',
-      cosmetica: 'Sección 3: Cosmética y Limpieza',
-      agua: 'Sección 4: Agua y Entorno',
+      familia: 'Tu Familia',
+      cocina: 'Cocina',
+      cosmetica: 'Cosmética e Higiene',
+      agua: 'Agua y Entorno',
     };
     return names[section] || '';
   };
@@ -36,6 +35,13 @@ export default function TestPage() {
       value,
     });
     setAnswers(newAnswers);
+
+    // Si no es multi-select, avanzar automáticamente
+    if (!currentQuestion.multiSelect) {
+      setTimeout(() => {
+        handleNext();
+      }, 300);
+    }
   };
 
   const handleNext = () => {
@@ -44,7 +50,6 @@ export default function TestPage() {
       return;
     }
 
-    // Check if we're transitioning sections
     const nextIndex = currentIndex + 1;
     if (nextIndex < questions.length) {
       const currentSec = currentQuestion.section;
@@ -57,7 +62,6 @@ export default function TestPage() {
         setCurrentIndex(nextIndex);
       }
     } else {
-      // Test complete - go to email gate
       const result = generateTestResult(answers);
       sessionStorage.setItem('testResult', JSON.stringify(result));
       sessionStorage.setItem('testAnswers', JSON.stringify(answers));
@@ -76,32 +80,39 @@ export default function TestPage() {
     }
   };
 
+  // Mapeo correcto de pantallas
   if (showMicroFeedback && currentSection in microFeedbacks) {
-    const feedback = microFeedbacks[currentSection as keyof typeof microFeedbacks];
+    const screenVideos: Record<string, string> = {
+      familia: '/screens/cocina.mp4',      // Después de familia → pantalla cocina
+      cocina: '/screens/cosmetica.mp4',    // Después de cocina → pantalla cosmética  
+      cosmetica: '/screens/agua.mp4',      // Después de cosmética → pantalla agua
+    };
     
     return (
-      <div className="min-h-screen bg-gradient-to-b from-white to-gray-50 flex items-center justify-center p-4">
-        <div className="max-w-2xl w-full text-center">
-          <div className="mb-8">
-            <div className="w-20 h-20 bg-[#1D8A99]/10 rounded-full flex items-center justify-center mx-auto mb-6">
-              <svg className="w-10 h-10 text-[#1D8A99]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
-            </div>
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">
-              {feedback.title}
-            </h2>
-            <p className="text-xl text-gray-700">
-              {feedback.message}
-            </p>
-          </div>
-          
-          <button
-            onClick={handleMicroFeedbackContinue}
-            className="bg-[#1D8A99] text-white px-8 py-4 rounded-xl font-semibold text-lg hover:bg-[#1D8A99]/90 transition-colors"
+      <div className="min-h-screen bg-white flex items-center justify-center p-0 relative">
+        <div className="w-full h-screen relative">
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover"
           >
-            Continuar
-          </button>
+            <source src={screenVideos[currentSection] || '/screens/cocina.mp4'} type="video/mp4" />
+          </video>
+          
+          {/* Botón VISIBLE superpuesto */}
+          <div className="absolute bottom-24 left-1/2 -translate-x-1/2 w-full px-4 flex justify-center z-10">
+            <button
+              onClick={handleMicroFeedbackContinue}
+              className="bg-[#F4A261] text-black px-10 py-5 rounded-2xl font-bold text-xl shadow-2xl flex items-center gap-3 hover:bg-[#F4A261]/90 transition-all hover:scale-105"
+            >
+              <span>Continuar Test</span>
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -112,22 +123,8 @@ export default function TestPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-white to-gray-50">
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="mb-8 text-center">
-          <Image 
-            src="/logo-mds.png" 
-            alt="Medicina de Salón" 
-            width={80} 
-            height={80}
-            className="mx-auto mb-4"
-          />
-          <h1 className="text-2xl font-bold text-gray-900">
-            Test de Exposición a Disruptores Endocrinos
-          </h1>
-        </div>
-
-        {/* Progress */}
+      <div className="max-w-4xl mx-auto px-4 py-6">
+        {/* Solo Progress Bar */}
         <ProgressBar 
           current={currentIndex + 1} 
           total={questions.length}
@@ -143,30 +140,32 @@ export default function TestPage() {
           />
         </div>
 
-        {/* Navigation */}
-        <div className="flex gap-4 justify-between max-w-2xl mx-auto">
-          <button
-            onClick={handleBack}
-            disabled={currentIndex === 0}
-            className="px-6 py-3 text-gray-700 font-medium rounded-xl hover:bg-gray-100 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            ← Atrás
-          </button>
-          
-          <button
-            onClick={handleNext}
-            disabled={!canProceed}
-            className={`
-              px-8 py-3 rounded-xl font-semibold transition-all
-              ${canProceed
-                ? 'bg-[#F45B69] text-white hover:bg-[#F45B69]/90 shadow-lg'
-                : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-              }
-            `}
-          >
-            {currentIndex === questions.length - 1 ? 'Ver Resultados' : 'Siguiente →'}
-          </button>
-        </div>
+        {/* Navigation - solo para multi-select */}
+        {currentQuestion.multiSelect && (
+          <div className="flex gap-4 justify-between max-w-2xl mx-auto">
+            <button
+              onClick={handleBack}
+              disabled={currentIndex === 0}
+              className="px-6 py-3 text-gray-700 font-medium rounded-xl hover:bg-gray-100 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              ← Atrás
+            </button>
+            
+            <button
+              onClick={handleNext}
+              disabled={!canProceed}
+              className={`
+                px-8 py-3 rounded-xl font-semibold transition-all
+                ${canProceed
+                  ? 'bg-[#F45B69] text-white hover:bg-[#F45B69]/90 shadow-lg'
+                  : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                }
+              `}
+            >
+              {currentIndex === questions.length - 1 ? 'Ver Resultados' : 'Siguiente →'}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

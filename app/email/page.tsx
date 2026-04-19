@@ -88,7 +88,7 @@ export default function EmailPage() {
             alt="Medicina de Salón" 
             width={80} 
             height={80}
-            className="mx-auto mb-6"
+            className="mx-auto mb- bg-white rounded-full p-4 6"
           />
           <h1 className="text-3xl font-bold text-gray-900 mb-4">
             Introduce tu email para ver tus resultados
