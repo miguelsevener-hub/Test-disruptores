@@ -86,7 +86,7 @@ export default function ResultadoPage() {
 
   const getExposureText = (level: string) => {
     if (level === 'alta') return 'ALTA';
-    if (level === 'media') return 'MEDIA-ALTA';
+    if (level === 'media') return 'MEDIA';
     return 'BAJA';
   };
 

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-const CONVERTKIT_API_KEY = 'kit_a20352b7a558a79a0cac6853c25a958a';
+const CONVERTKIT_API_KEY = 'n5My_n69XO8IcWls0cvnCvfa2P_pedUki0bsd2xtDZA';
 const CONVERTKIT_FORM_ID = '9345100'; // Form "Clare form" - Test Disruptores
 
 export async function POST(request: Request) {

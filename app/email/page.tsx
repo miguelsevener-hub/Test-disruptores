@@ -109,7 +109,7 @@ export default function EmailPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Tu nombre"
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#1D8A99] focus:outline-none transition-colors"
+              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#1D8A99] focus:outline-none transition-colors text-gray-900"
             />
           </div>
 
@@ -124,7 +124,7 @@ export default function EmailPage() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="tu@email.com"
               required
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#1D8A99] focus:outline-none transition-colors"
+              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#1D8A99] focus:outline-none transition-colors text-gray-900"
             />
           </div>
 
