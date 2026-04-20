@@ -10,9 +10,9 @@ export async function POST(request: Request) {
 
     console.log('[ConvertKit] Attempting subscription:', { email, firstName, formId: CONVERTKIT_FORM_ID });
 
-    // V4 API usa Bearer token en headers
+    // V4 API - Crear subscriber directamente y luego suscribirlo al form
     const response = await fetch(
-      `https://api.kit.com/v4/forms/${CONVERTKIT_FORM_ID}/subscribe`,
+      `https://api.kit.com/v4/subscribers`,
       {
         method: 'POST',
         headers: {
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
         body: JSON.stringify({
           email_address: email,
           first_name: firstName || '',
-          tags: tags || [],
+          state: 'active',
           fields: fields || {},
         }),
       }
@@ -40,7 +40,30 @@ export async function POST(request: Request) {
       });
     }
 
-    console.log('[ConvertKit] Success:', responseData);
+    console.log('[ConvertKit] Subscriber created:', responseData);
+
+    // Ahora añadir tags si hay
+    if (tags && tags.length > 0 && responseData.subscriber?.id) {
+      try {
+        for (const tagName of tags) {
+          await fetch(
+            `https://api.kit.com/v4/subscribers/${responseData.subscriber.id}/tags`,
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${CONVERTKIT_API_KEY}`,
+              },
+              body: JSON.stringify({ name: tagName }),
+            }
+          );
+        }
+        console.log('[ConvertKit] Tags added:', tags);
+      } catch (tagError) {
+        console.error('[ConvertKit] Tag error:', tagError);
+      }
+    }
+
     return NextResponse.json({ success: true, data: responseData });
   } catch (error) {
     console.error('[ConvertKit] Exception:', error);
