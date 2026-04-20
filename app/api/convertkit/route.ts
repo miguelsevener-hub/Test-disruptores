@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-const CONVERTKIT_API_KEY = 'n5My_n69XO8IcWls0cvnCvfa2P_pedUki0bsd2xtDZA';
+const CONVERTKIT_API_KEY = 'kit_074d5bfa1d7223663067e280734b167a'; // V4 API Key
 const CONVERTKIT_FORM_ID = '9345100'; // Form "Clare form" - Test Disruptores
 
 export async function POST(request: Request) {
@@ -10,16 +10,17 @@ export async function POST(request: Request) {
 
     console.log('[ConvertKit] Attempting subscription:', { email, firstName, formId: CONVERTKIT_FORM_ID });
 
+    // V4 API usa Bearer token en headers
     const response = await fetch(
-      `https://api.convertkit.com/v3/forms/${CONVERTKIT_FORM_ID}/subscribe`,
+      `https://api.kit.com/v4/forms/${CONVERTKIT_FORM_ID}/subscribe`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${CONVERTKIT_API_KEY}`,
         },
         body: JSON.stringify({
-          api_key: CONVERTKIT_API_KEY,
-          email,
+          email_address: email,
           first_name: firstName || '',
           tags: tags || [],
           fields: fields || {},
@@ -31,8 +32,6 @@ export async function POST(request: Request) {
     
     if (!response.ok) {
       console.error('[ConvertKit] API Error:', responseData);
-      // Aún así retornar success para que el usuario vea sus resultados
-      // pero logear el error para debugging
       return NextResponse.json({ 
         success: true, 
         email,
@@ -45,7 +44,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, data: responseData });
   } catch (error) {
     console.error('[ConvertKit] Exception:', error);
-    // Retornar success igualmente
     return NextResponse.json({ success: true, error: String(error) });
   }
 }
