@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-const CONVERTKIT_API_KEY = 'kit_074d5bfa1d7223663067e280734b167a'; // V4 API Key
+const CONVERTKIT_API_SECRET = 'n5My_n69XO8IcWls0cvnCvfa2P_pedUki0bsd2xtDZA'; // V3 API Secret
 const CONVERTKIT_FORM_ID = '9345100'; // Form "Clare form" - Test Disruptores
 
 export async function POST(request: Request) {
@@ -10,19 +10,19 @@ export async function POST(request: Request) {
 
     console.log('[ConvertKit] Attempting subscription:', { email, firstName, formId: CONVERTKIT_FORM_ID });
 
-    // V4 API - Crear subscriber directamente y luego suscribirlo al form
+    // V3 API con api_secret (no api_key)
     const response = await fetch(
-      `https://api.kit.com/v4/subscribers`,
+      `https://api.convertkit.com/v3/forms/${CONVERTKIT_FORM_ID}/subscribe`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${CONVERTKIT_API_KEY}`,
         },
         body: JSON.stringify({
-          email_address: email,
+          api_secret: CONVERTKIT_API_SECRET,  // Cambio crítico: api_secret en vez de api_key
+          email,
           first_name: firstName || '',
-          state: 'active',
+          tags: tags || [],
           fields: fields || {},
         }),
       }
@@ -40,30 +40,7 @@ export async function POST(request: Request) {
       });
     }
 
-    console.log('[ConvertKit] Subscriber created:', responseData);
-
-    // Ahora añadir tags si hay
-    if (tags && tags.length > 0 && responseData.subscriber?.id) {
-      try {
-        for (const tagName of tags) {
-          await fetch(
-            `https://api.kit.com/v4/subscribers/${responseData.subscriber.id}/tags`,
-            {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${CONVERTKIT_API_KEY}`,
-              },
-              body: JSON.stringify({ name: tagName }),
-            }
-          );
-        }
-        console.log('[ConvertKit] Tags added:', tags);
-      } catch (tagError) {
-        console.error('[ConvertKit] Tag error:', tagError);
-      }
-    }
-
+    console.log('[ConvertKit] Success:', responseData);
     return NextResponse.json({ success: true, data: responseData });
   } catch (error) {
     console.error('[ConvertKit] Exception:', error);
